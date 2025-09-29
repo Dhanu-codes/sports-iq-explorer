@@ -1,0 +1,120 @@
+{% extends 'my_app/base1.html' %}
+{% load static %}
+
+{% block title %}Sports IQ Explorer{% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            background: url("{% static 'images/sports_bg.jpg' %}") no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .blur-box {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+            width: 90%;
+            max-width: 500px;
+            margin: -35px auto;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .level-link {
+            display: block;
+            background: linear-gradient(to right, #1cb5e0, #000851);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-size: 18px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .level-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 12px rgba(28, 181, 224, 0.7);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 500px) {
+            h2 {
+                font-size: 28px;
+            }
+
+            .blur-box {
+                padding: 30px 20px;
+            }
+
+            .level-link {
+                font-size: 16px;
+                padding: 12px;
+            }
+        }
+        .btn {
+    display: inline-block;
+    padding: 12px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+.back-btn {
+    display: block;
+    text-align: center;
+    margin: 20px auto 0;
+}
+
+    </style>
+
+    <h2>Select a Level - {{ sport.name }}</h2>
+
+    <div class="blur-box">
+        {% for level in levels %}
+            <a href="{% url 'quiz_page' sport.id level.id %}" class="level-link">{{ level.name }}</a>
+        {% endfor %}
+    
+        <a href="{% url 'sports_list' category %}" class="btn back-btn">⬅ Back to Sports List</a>
+    </div>
+    
+{% endblock %}

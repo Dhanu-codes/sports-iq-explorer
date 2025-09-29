@@ -1,0 +1,231 @@
+{% extends 'my_app/base2.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        background: url("{% static 'images/sports_bg.jpg' %}") no-repeat center center fixed;
+        background-size: cover;
+        font-family: 'Poppins', sans-serif;
+        color: #ffffff;
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 36px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 500;
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.7);
+        animation: fadeInDown 0.8s ease;
+    }
+
+    .level-description {
+        text-align: center;
+        color: #f0f0f0;
+        font-size: 18px;
+        margin: 20px auto 30px;
+        max-width: 700px;
+        animation: fadeIn 1.2s ease;
+    }
+
+    .question-container {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 25px;
+        border-radius: 15px;
+        margin: 20px auto;
+        max-width: 750px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        transition: transform 0.3s ease;
+    }
+
+    .question-container:hover {
+        transform: scale(1.01);
+    }
+
+    .question-container strong {
+        font-size: 18px;
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .option-label {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin: 10px 0;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+        font-size: 16px;
+    }
+
+    .option-label:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateX(6px);
+    }
+
+    input[type="radio"] {
+        display: none;
+    }
+
+    .custom-radio {
+        width: 20px;
+        height: 20px;
+        border: 2px solid white;
+        border-radius: 50%;
+        margin-right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    input[type="radio"]:checked + .custom-radio::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        background: white;
+        border-radius: 50%;
+    }
+
+    .submit-btn {
+        background: linear-gradient(to right, #ff416c, #ff4b2b);
+        color: white;
+        padding: 14px 30px;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: block;
+        margin: 40px auto 30px;
+    }
+
+    .submit-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 75, 43, 0.6);
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+        .question-container {
+            padding: 18px;
+        }
+
+        .option-label {
+            font-size: 15px;
+        }
+
+        h2 {
+            font-size: 28px;
+        }
+
+        .submit-btn {
+            font-size: 16px;
+            padding: 12px 24px;
+        }
+    }
+</style>
+
+<h2>{{ sport.name }} - {{ level.name }}</h2>
+
+{% if level.name == "Know the Sport" %}
+    <p class="level-description">Let’s test your basic knowledge of {{ sport.name|lower }}!</p>
+{% elif level.name == "Understand the Sport" %}
+    <p class="level-description">Time to explore how the game is played — rules, strategies, and more!</p>
+{% elif level.name == "Master the Sport" %}
+    <p class="level-description">Ready to prove you're a pro? Let's dive into records, legends, and history!</p>
+{% endif %}
+
+<form method="post" action="{% url 'quiz_result' sport.id level.id %}">
+    {% csrf_token %}
+    {% for question in questions %}
+        <div class="question-container">
+            <p><strong>{{ question.question }}</strong></p>
+
+            <label class="option-label">
+                <input type="radio" name="q{{ question.id }}" value="{{ question.option1 }}">
+                <span class="custom-radio"></span> {{ question.option1 }}
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="q{{ question.id }}" value="{{ question.option2 }}">
+                <span class="custom-radio"></span> {{ question.option2 }}
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="q{{ question.id }}" value="{{ question.option3 }}">
+                <span class="custom-radio"></span> {{ question.option3 }}
+            </label>
+
+            <label class="option-label">
+                <input type="radio" name="q{{ question.id }}" value="{{ question.option4 }}">
+                <span class="custom-radio"></span> {{ question.option4 }}
+            </label>
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="submit-btn">Submit Quiz</button>
+</form>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.querySelector("form");
+        const submitBtn = document.querySelector(".submit-btn");
+
+        form.addEventListener("submit", function (event) {
+            let allAnswered = true;
+            let firstUnanswered = null;
+
+            document.querySelectorAll(".question-container").forEach((questionDiv) => {
+                const questionId = questionDiv.querySelector("input[type='radio']").name;
+                const options = document.getElementsByName(questionId);
+                let answered = false;
+
+                for (const option of options) {
+                    if (option.checked) {
+                        answered = true;
+                        break;
+                    }
+                }
+
+                if (!answered) {
+                    allAnswered = false;
+                    if (!firstUnanswered) {
+                        firstUnanswered = questionDiv;
+                    }
+                    questionDiv.style.border = "2px solid #ff4d4d";
+                } else {
+                    questionDiv.style.border = "none";
+                }
+            });
+
+            if (!allAnswered) {
+                event.preventDefault();
+                alert("⚠️ Please answer all questions before submitting!");
+                firstUnanswered.scrollIntoView({ behavior: "smooth" });
+            }
+        });
+    });
+</script>
+
+{% endblock %}

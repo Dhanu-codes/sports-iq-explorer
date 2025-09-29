@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sports IQ Explorer</title>
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> 
+  <style>
+    .popup-message {
+  display: none;
+  position: fixed;
+  top: 5px;
+  left: 30px;
+  background: linear-gradient(150deg, #0fffc1, #7e0fff);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 9999;
+  max-width: 263px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  animation: fadeInUp 0.6s ease forwards;
+  backdrop-filter: blur(6px);
+  transition: transform 0.3s ease;
+}
+
+.popup-message:hover {
+  transform: scale(1.03);
+}
+
+.popup-message .close-btn {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  cursor: pointer;
+  font-size: 20px;
+  color: #fff;
+  transition: color 0.3s ease;
+}
+
+.popup-message .close-btn:hover {
+  color: #ff5050;
+}
+
+@keyframes fadeInUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+    @keyframes fadeInUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="popupMessage" class="popup-message">
+    <span class="close-btn" onclick="closePopup()">×</span>
+    <p style="text-align: center;">
+      👋 <strong>Welcome to Sports IQ Explorer!</strong><br>
+      Test your sports knowledge with categorized quizzes—Indoor or Outdoor!<br>
+      Discover amazing facts after every level!
+    </p>
+      </div>
+  <script>
+    function closePopup() {
+      document.getElementById('popupMessage').style.display = 'none';
+    }
+  
+    window.onload = function () {
+      setTimeout(function () {
+        document.getElementById('popupMessage').style.display = 'block';
+      }, 1000); // 3 seconds delay
+    };
+  </script>
+<!-- Navbar -->
+<div class="navbar">
+  <a href="{% url 'home' %}"><span>Home</span></a>
+  <a href="{% url 'about' %}"><span>About Us</span></a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'sportscategory' %}"><span>Indoor&Outdoor</span></a>
+    <span style="line-height: 40px; color: white; font-size: 17px;">Welcome, {{ user.username }}</span>
+    <a href="{% url 'logout' %}"><span>Logout</span></a>
+  {% else %}
+    <a href="{% url 'login' %}"><span>Login</span></a>
+  {% endif %}
+</div>
+
+<!-- Carousel Section -->
+<div class="carousel-section">
+  <div class="arrow left" onclick="scrollCards(-1)">&#x276E;</div>
+  <div class="card-wrapper" id="carousel">
+    {% for sport in sports_data %}
+  <div class="card-container">
+    <div class="card">
+      <div class="card-image" style="background-image: url('{% static sport.image %}');"></div>
+      <div class="card-overlay">
+        <div class="click-me" onclick="showInfo(event, '{{ forloop.counter }}')">Learn More</div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+  </div>
+  <div class="arrow right" onclick="scrollCards(1)">&#x276F;</div>
+</div>
+
+<!-- Info Sections -->
+{% for sport in sports_data %}
+<div class="info-section" id="info-{{ forloop.counter }}">
+  <span class="close-btn" onclick="closeInfo(this)">×</span>
+  <h2>{{ sport.title }}</h2>
+  <p>{{ sport.description|linebreaksbr }}</p>
+</div>
+{% endfor %}
+
+
+<!-- Footer -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-section">
+      <h3><span style="color: orange;">Sports IQ Explorer</span></h3>
+      <p>Test your IQ in specific sports and learn some facts between each level!</p>
+    </div>
+    <div class="footer-section">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About</a></li>
+      
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'sportscategory' %}">Indoor&Outdoor</a></li>
+          <li><a href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Login</a></li>
+        {% endif %}
+      </ul>
+      
+   
+  
+  </div>
+  <div style="text-align: center; margin-top: 30px; color: #bbb; font-style: italic;">
+    "The more you know, the better you play — Sports IQ Explorer."
+  </div>
+  
+</footer>
+
+<!-- Scripts -->
+<script>
+  function scrollCards(direction) {
+    const carousel = document.getElementById('carousel');
+    carousel.scrollLeft += direction * 300;
+  }
+  
+  function showInfo(event, id) {
+    event.stopPropagation();
+    
+    // Fade out all open info boxes
+    const openBoxes = document.querySelectorAll('.info-section.show');
+    openBoxes.forEach(box => {
+      box.classList.remove('show');
+      box.classList.add('fade-out');
+      setTimeout(() => {
+        box.style.display = 'none';
+        box.classList.remove('fade-out');
+      }, 500); 
+    });
+    
+    // Show the clicked info box
+    const infoBox = document.getElementById('info-' + id);
+    infoBox.style.display = 'block';
+    setTimeout(() => {
+      infoBox.classList.add('show');
+    }, 10);
+  }
+  
+  function closeInfo(button) {
+    const infoBox = button.closest('.info-section');
+    infoBox.classList.remove('show');
+    setTimeout(() => {
+      infoBox.style.display = 'none';
+    }, 300);
+  }
+</script>
+</body>
+</html>

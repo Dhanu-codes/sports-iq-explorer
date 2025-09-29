@@ -1,0 +1,62 @@
+{% extends 'my_app/base1.html' %}
+{% load static %}
+
+{% block title %}Sports IQ Explorer{% endblock %}
+
+{% block content %}
+    <!-- Toast Message -->
+    {% if show_toast %}
+        <div id="toast" class="toast">
+            ✅ Successfully logged in to <strong>Sports IQ Explorer</strong>!
+        </div>
+    {% endif %}
+
+    <!-- Sports Category Section -->
+    <div class="sports-box">
+        <h2>Choose a Sports Environment</h2>
+
+        {% for category in categories %}
+            <button class="sports-btn"
+                    style="background-image: url('{{ category.image_url.url }}');"
+                    onclick="location.href='{% url 'sports_list' category.name %}'">
+                {{ category.name }}
+            </button>
+        {% endfor %}
+    </div>
+
+    <!-- Toast Styling & Script -->
+    <style>
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            font-size: 16px;
+            animation: slide-in 0.5s ease, fade-out 1s ease 3s forwards;
+        }
+
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fade-out {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+                display: none;
+            }
+        }
+    </style>
+{% endblock %}

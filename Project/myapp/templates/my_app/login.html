@@ -1,0 +1,27 @@
+{% extends 'my_app/base1.html' %}
+{% load static %}
+
+{% block content %}
+    <form method="POST">
+        <h2>Login</h2>
+
+        {% csrf_token %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="error">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <label for="email">Email</label>
+        <input type="text" name="email" id="email" required>
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required>
+
+        <button type="submit">Login</button>
+
+        <div class="signup-link">
+            Don’t have an account? <a href="{% url 'signup' %}">Sign up here</a>
+        </div>
+    </form>
+{% endblock %}

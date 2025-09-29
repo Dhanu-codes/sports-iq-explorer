@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports IQ Explorer</title>
+  <link rel="stylesheet" href="{% static 'css/about.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+<div class="navbar">
+    <a href="{% url 'home' %}"><span>Home</span></a>
+    <a href="{% url 'about' %}"><span>About Us</span></a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'sportscategory' %}"><span>Indoor&Outdoor</span></a>
+      <span style="line-height: 40px; color: white; font-size: 17px;">Welcome, {{ user.username }}</span>
+      <a href="{% url 'logout' %}"><span>Logout</span></a>
+    {% else %}
+      <a href="{% url 'login' %}"><span>Login</span></a>
+    {% endif %}
+  </div>
+
+  <section class="services-section">
+    <h2>Our Services</h2>
+    <div class="services-grid">
+
+      <div class="service-box">
+        <div class="service-icon">🏅</div>
+        <div class="service-title">Level-Based Sports Quizzes</div>
+        <div class="service-desc">Test your knowledge with multiple levels of quizzes in both indoor and outdoor sports. Each level offers increasing difficulty, and users can choose any level they want.</div>
+      </div>
+
+      <div class="service-box">
+        <div class="service-icon">📊</div>
+        <div class="service-title">Instant Feedback & Answer Review</div>
+        <div class="service-desc">After each quiz, get immediate results with score analysis, correct answers, and explanations to help you learn better.</div>
+      </div>
+
+      <div class="service-box">
+        <div class="service-icon">💡</div>
+        <div class="service-title">Interesting Sports Facts</div>
+        <div class="service-desc">Discover unique and fun facts about the sport after every level you complete, enhancing your overall sports IQ.</div>
+      </div>
+
+    </div>
+  </section>
+ <!-- Footer -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-section">
+      <h3><span style="color: orange;">Sports IQ Explorer</span></h3>
+      <p>Test your IQ in specific sports and learn some facts between each level!</p>
+    </div>
+    <div class="footer-section">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About</a></li>
+      
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'sportscategory' %}">Sportscategory</a></li>
+          <li><a href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Login</a></li>
+        {% endif %}
+      </ul>
+      
+  
+  
+  </div>
+  <div style="text-align: center; margin-top: 30px; color: #bbb; font-style: italic;">
+    "The more you know, the better you play — Sports IQ Explorer."
+  </div>
+
+</footer>
+</body>
+</html>
